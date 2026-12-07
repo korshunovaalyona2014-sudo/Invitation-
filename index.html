@@ -111,7 +111,10 @@ background:radial-gradient(circle,#101512 0 54%,transparent 55%),repeating-conic
 @keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
 .done pre{white-space:pre-wrap;text-align:left;font:15px/1.5 Raleway,sans-serif;background:var(--panel);padding:14px;margin:14px 0 0}
 
-.bye{min-height:80svh;display:grid;place-content:center;max-width:none;background:radial-gradient(70% 50% at 50% 50%,rgba(22,51,42,.9),transparent 75%)}
+.bye{min-height:100svh;display:grid;place-content:center;max-width:none;position:relative;isolation:isolate;overflow:hidden}
+/* фон финала: натюрморт со столом, приглушённый и чуть размытый */
+.bye::before{content:"";position:absolute;inset:0;z-index:-2;background:url(table.webp) center 62%/cover;filter:blur(2.5px) saturate(.9) brightness(.8);opacity:.55;transform:scale(1.04)}
+.bye::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg),rgba(8,11,10,.35) 22%,rgba(8,11,10,.45) 70%,var(--bg)),radial-gradient(60% 40% at 50% 48%,rgba(5,8,7,.55),transparent 80%)}
 .bye .h{font-size:clamp(46px,13vw,76px);line-height:1}
 .note{font-size:13px;color:var(--soft);margin-top:34px}
 
