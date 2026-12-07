@@ -15,7 +15,6 @@
    COLOUR and TYPE: чёрно-зелёный бархат, золото шампанского, слоновая кость, одна красная искра; Cormorant Garamond + Great Vibes + Raleway
    LAYOUT: шапка липнет и темнеет, контент наезжает сверху; элементы проявляются по одному */
 :root{--bg:#0a0e0c;--panel:#121714;--ink:#efe8da;--soft:#9f9a8e;--gold:#d9bd86;--g1:#f3e2b8;--g2:#a8854a;--red:#a3242c;--line:rgba(217,189,134,.28);color-scheme:dark}
-:root[data-theme=light]{--bg:#f3eee4;--panel:#e8e1d3;--ink:#1d1b17;--soft:#5f594d;--gold:#8f6d32;--g1:#b48a42;--g2:#6e521f;--line:rgba(143,109,50,.35);color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#0a0e0c;color:var(--ink);font:300 16px/1.7 Raleway,system-ui,sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
 
@@ -89,7 +88,7 @@ p{margin:0 auto 16px;max-width:31em}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 30px;margin-top:18px;border:1px solid var(--gold);color:var(--ink);background:transparent;text-decoration:none;font:600 13px Raleway,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s,transform .15s}
 .btn:hover{background:var(--gold);color:#0a0e0c}.btn:active{transform:scale(.98)}
 .btn.main{width:100%;background:linear-gradient(100deg,#b8955a,#f0dcaa 50%,#b8955a);color:#14110b;border:0}
-.btn:focus-visible,input:focus-visible,.theme button:focus-visible,.pick input:focus-visible+span{outline:2px solid var(--gold);outline-offset:3px}
+.btn:focus-visible,input:focus-visible,.pick input:focus-visible+span{outline:2px solid var(--gold);outline-offset:3px}
 
 /* анкета */
 form{display:grid;gap:30px;text-align:left;margin-top:8px}
@@ -113,14 +112,8 @@ background:radial-gradient(circle,#101512 0 54%,transparent 55%),repeating-conic
 .done pre{white-space:pre-wrap;text-align:left;font:15px/1.5 Raleway,sans-serif;background:var(--panel);padding:14px;margin:14px 0 0}
 
 .bye{min-height:80svh;display:grid;place-content:center;max-width:none;background:radial-gradient(70% 50% at 50% 50%,rgba(22,51,42,.9),transparent 75%)}
-:root[data-theme=light] .bye{background:radial-gradient(70% 50% at 50% 50%,rgba(143,109,50,.15),transparent 75%)}
 .bye .h{font-size:clamp(46px,13vw,76px);line-height:1}
 .note{font-size:13px;color:var(--soft);margin-top:34px}
-.theme{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;padding:10px 0 40px}
-.theme button{border:0;background:none;color:var(--ink);font:13px Raleway,sans-serif;cursor:pointer;display:grid;justify-items:center;gap:6px;min-width:64px;min-height:44px}
-.theme i{width:42px;height:42px;display:block;border:1px solid var(--line)}
-.theme button[aria-pressed=true] span{text-decoration:underline;text-underline-offset:4px}
-.theme p{width:100%;text-align:center;font-size:12px;color:var(--soft);margin:0}
 
 
 /* золотая фольга с бегущим бликом (--fx двигается от наклона телефона или медленно сам) */
@@ -128,8 +121,6 @@ background:radial-gradient(circle,#101512 0 54%,transparent 55%),repeating-conic
 .h,.date,.looks strong,.place strong,.slot time,.reel i{
 background:linear-gradient(105deg,transparent calc(var(--fx) - 22%),rgba(255,251,235,.9) var(--fx),transparent calc(var(--fx) + 22%)),url(tex/foil.jpg) center/cover;
 -webkit-background-clip:text;background-clip:text;color:transparent}
-:root[data-theme=light] .h,:root[data-theme=light] .date,:root[data-theme=light] .looks strong,:root[data-theme=light] .place strong,:root[data-theme=light] .slot time,:root[data-theme=light] .reel i{
-background:linear-gradient(105deg,transparent calc(var(--fx) - 22%),rgba(255,240,200,.7) var(--fx),transparent calc(var(--fx) + 22%)),linear-gradient(rgba(70,44,8,.55),rgba(70,44,8,.55)),url(tex/foil.jpg) center/cover;-webkit-background-clip:text;background-clip:text}
 .rule{background:url(tex/foil.jpg) center/cover;height:1px;opacity:.8}
 
 /* разделитель: линия, ромб из фольги, линия */
@@ -248,11 +239,6 @@ background:linear-gradient(105deg,transparent calc(var(--fx) - 22%),rgba(255,240
     <p class="note" data-r>Тайминг пока предварительный.</p>
   </section>
 
-  <div class="theme" role="group" aria-label="Цвет оформления">
-    <button type="button" data-t="dark"><i style="background:radial-gradient(circle at 30% 30%,#1f2a25,#050706)"></i><span>тёмный</span></button>
-    <button type="button" data-t="light"><i style="background:linear-gradient(135deg,#f7f2e8,#d6cbb5)"></i><span>светлый</span></button>
-    <p>Выберите цвет оформления</p>
-  </div>
 </main>
 
 <script>
@@ -352,10 +338,6 @@ addEventListener('pointerdown',()=>{try{if(window.DeviceOrientationEvent&&Device
  if(img.complete&&img.naturalWidth)ready();else{img.addEventListener('load',ready,{once:true});img.addEventListener('error',go,{once:true})}
  setTimeout(go,6000)}
 
-/* тема */
-const setTheme=t=>{document.documentElement.dataset.theme=t;document.querySelectorAll('.theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));try{localStorage.setItem('casino-theme',t)}catch(e){}};
-let t0='dark';try{t0=localStorage.getItem('casino-theme')||'dark'}catch(e){}
-setTheme(t0);document.querySelectorAll('.theme button').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.t)));
 
 }
 </script>
