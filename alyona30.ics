@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Alyona30//Invite//RU
+CALSCALE:GREGO
+ RIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:alyona30-casino-20270123@invite
+DTS
+ TAMP:20261207T000000Z
+DTSTART:20270123T150000Z
+DTEND:20270123T200000Z
+SU
+ MMARY:Alyona's Casino Night · 30
+LOCATION:Галерея событий
+ \, Киров\, ул. Владимирская\, 18а
+DESCRIPTION:Ден
+ ь рождения Алёны в стиле казино. Дресс-к
+ од: вечерний (белый\, красный\, чёрный\, з
+ елёный).
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Завтра Casi
+ no Night у Алёны
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
