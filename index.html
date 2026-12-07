@@ -20,7 +20,7 @@ body{margin:0;background:#0a0e0c;color:var(--ink);font:300 16px/1.7 Raleway,syst
 
 /* шапка */
 .hero{position:sticky;top:0;height:100svh;overflow:hidden;z-index:0;background:radial-gradient(90% 60% at 50% 35%,#16332a 0,#0c1a15 45%,#070908 85%)}
-.hero{--artH:min(72svh,150vw);background:#020805;height:min(100svh,calc(var(--artH)*.83 + 255px))}
+.hero{--artH:min(72svh,150vw);background:#020805;height:min(100svh,calc(var(--artH)*.83 + 205px))}
 .hero .art{position:absolute;left:50%;top:0;height:var(--artH);overflow:hidden;aspect-ratio:1122/1402;translate:-50% 0;transform-origin:50% 49%;will-change:transform}
 .hero .art>img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero .art .lq{position:absolute;inset:0;background-size:100% 100%;filter:blur(14px);transform:scale(1.04)}
@@ -34,6 +34,12 @@ body{margin:0;background:#0a0e0c;color:var(--ink);font:300 16px/1.7 Raleway,syst
 .ball{position:absolute;left:0;top:0;width:3.4%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;will-change:left,top;
 background:radial-gradient(circle at 34% 30%,#fff 0,#fbf6ea 22%,#d9d0bd 62%,#8f8574 100%);box-shadow:2px 4px 6px rgba(0,0,0,.55)}
 .art{cursor:pointer}
+/* выигрышный номер: проявляется в лунке, куда упал шарик */
+.wheel{container-type:inline-size}
+.win{position:absolute;translate:-50% -50%;font:600 4.6cqw/1 "Cormorant Garamond",serif;font-variant-numeric:lining-nums;color:#fff3cf;text-shadow:0 0 .6cqw rgba(255,215,130,.95),0 0 2cqw rgba(255,190,80,.7);opacity:0;transition:opacity .25s}
+.win.on{opacity:1;transition:opacity 1.2s ease .2s}
+.ball.won{animation:won 2.4s ease-out}
+@keyframes won{0%{box-shadow:2px 4px 6px rgba(0,0,0,.55),0 0 0 0 rgba(255,215,130,.9)}35%{box-shadow:2px 4px 6px rgba(0,0,0,.55),0 0 18px 9px rgba(255,205,110,.75)}100%{box-shadow:2px 4px 6px rgba(0,0,0,.55),0 0 0 0 rgba(255,215,130,0)}}
 .hero .veil{position:absolute;inset:0;background:#070908;opacity:0;pointer-events:none}
 .hero .title{position:absolute;left:0;right:0;top:calc(var(--artH)*.83 + 40px);text-align:center;will-change:transform}
 .name{margin:0;font:300 clamp(60px,18vw,104px)/.9 "Cormorant Garamond",serif;letter-spacing:.04em;text-transform:uppercase}
@@ -118,6 +124,7 @@ background:radial-gradient(circle,#101512 0 54%,transparent 55%),repeating-conic
 .bye::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg),rgba(8,11,10,.35) 22%,rgba(8,11,10,.45) 70%,var(--bg)),radial-gradient(60% 40% at 50% 48%,rgba(5,8,7,.55),transparent 80%)}
 .bye .h{font-size:clamp(46px,13vw,76px);line-height:1}
 .note{font-size:13px;color:var(--soft);margin-top:34px}
+.sign{font:400 44px/1 "Great Vibes",cursive;color:#e6cf9c;margin:30px 0 0;word-spacing:.22em}
 
 
 /* золотая фольга с бегущим бликом (--fx двигается от наклона телефона или медленно сам) */
@@ -164,7 +171,7 @@ background:linear-gradient(105deg,transparent calc(var(--fx) - 22%),rgba(255,251
   <div class="art" id="art" aria-hidden="true">
     <div class="lq" style="background-image:url(data:image/webp;base64,UklGRlQBAABXRUJQVlA4IEgBAADQBgCdASoYAB4APtFcpU6oJKMiKAqpABoJbACsMu0A7H/3zmRFAYBXWXnfIyyiPHonR5tUHiBKVePwPiMTLaAA/vaHxAmntJfQq8dWLT2bp8gFNstWVyqx/zTptCzdOdCzUPGPt0Xu0F8ExEGJtLYPIMHgDzyVH2fDOLRo8qXIvrroWKpJKFkSKth/DyQZD3L6RLhV5r1QMnKyXgc7+Bk8HQzSya7z6Erh0ka9OLsma2BqNHc2w4pkErm41/0eoJbx1KfNbJw5N+5yAfJ++V28BKpGfOrxCgQGnp07y8ioN2hVGc4iariddwt6f575XnKudTmy6g2mv2tnsVdZMNyscp0Y94P/ouivn9mYPHlBSLTiHvIIAl0IzbEYH66fkqFlKLJPfjF/C+agJAIpXneoAYLRACv87uWMaG4K9BCiqeVMUf5M22AA)"></div>
     <img src="hero.webp" alt="" id="heroImg" fetchpriority="high">
-    <div class="wheel" id="wheel"><div><img src="hero.webp" alt=""></div></div>
+    <div class="wheel" id="wheel"><div><img src="hero.webp" alt=""></div><b class="win" id="win" style="left:66.53%;top:81.08%;rotate:152deg">30</b></div>
     <div class="ball" id="ball"></div>
   </div>
   <div class="veil" id="veil"></div>
@@ -176,7 +183,7 @@ background:linear-gradient(105deg,transparent calc(var(--fx) - 22%),rgba(255,251
 </header>
 
 <main>
-  <section id="hello">
+  <section id="hello" style="padding-top:34px">
     <div class="back" data-r><i></i></div>
     <h2 class="h" data-r id="hello-h">Дорогие гости!</h2>
     <p data-r>Ставки сделаны: мне исполняется <span class="n">30</span>. Я хочу провести этот вечер так, как его проводят в Монте-Карло — в шампанском, огнях и в кругу самых дорогих мне людей.</p>
@@ -249,7 +256,7 @@ background:linear-gradient(105deg,transparent calc(var(--fx) - 22%),rgba(255,251
   <section class="bye">
     <h2 class="h" data-r>До встречи<br>за столом</h2>
     <div class="back" data-r style="margin:0"><i></i></div>
-    <p class="note" data-r>Тайминг пока предварительный.</p>
+    <p class="sign" data-r>Ваша Алёна</p>
   </section>
 
 </main>
@@ -280,7 +287,7 @@ $('map').href='https://yandex.ru/maps/?text='+encodeURIComponent(CFG.address);
 
 /* рулетка: колесо и шарик */
 {
-const W=$('wheel'),B=$('ball'),CX=542,CY=685,IW=1122,IH=1402;
+const W=$('wheel'),B=$('ball'),WIN=$('win'),P30=62,CX=542,CY=685,IW=1122,IH=1402;
 const SPIN=5,DROP=4.2,SLOW=9; /* разгон колеса, падение шарика, градусов в секунду потом */
 const eo=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -288,14 +295,14 @@ let t0=performance.now(),rel=null,base=0;
 const wAng=t=>t<SPIN?base-900*(1-eo(t/SPIN))+900:base+900+(t-SPIN)*SLOW;
 const place=(a,r)=>{const rad=a*Math.PI/180;B.style.left=((CX+r*Math.cos(rad))/IW*100)+'%';B.style.top=((CY+r*Math.sin(rad))/IH*100)+'%'};
 const frame=now=>{const t=(now-t0)/1000,w=wAng(t);W.style.transform=`rotate(${w}deg)`;
-  if(t<DROP){const a=-60-1500*eo(t/DROP);
+  if(t<DROP){const a=wAng(DROP)+P30+1500*(1-eo(t/DROP)); /* шарик всегда приходит в лунку 30 */
     const r=392-120*ss(DROP-1.5,DROP,t)+Math.abs(Math.sin(t*9))*14*ss(DROP-1.4,DROP-.3,t)*(1-ss(DROP-.3,DROP,t));
     place(a,r);rel=null}
-  else{if(rel===null)rel=(-60-1500)-wAng(DROP);place(w+rel,272)}
+  else{if(rel===null){rel=P30;WIN.classList.add('on');B.classList.add('won')}place(w+rel,272)}
   requestAnimationFrame(frame)};
-const spin=()=>{base=wAng((performance.now()-t0)/1000)%360;t0=performance.now();rel=null};
+const spin=()=>{base=wAng((performance.now()-t0)/1000)%360;t0=performance.now();rel=null;WIN.classList.remove('on');B.classList.remove('won')};
 place(-60,392);
-if(still){W.style.transform='none';place(30,272)}else{document.addEventListener('invite-open',()=>{t0=performance.now();requestAnimationFrame(frame)},{once:true});$('art').addEventListener('click',spin)}
+if(still){W.style.transform='none';place(P30,272);WIN.classList.add('on')}else{document.addEventListener('invite-open',()=>{t0=performance.now();requestAnimationFrame(frame)},{once:true});$('art').addEventListener('click',spin)}
 }
 
 /* шапка темнеет при прокрутке */
