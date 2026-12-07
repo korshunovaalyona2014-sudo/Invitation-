@@ -68,7 +68,7 @@ p{margin:0 auto 16px;max-width:31em}
 .frame .ph{background:radial-gradient(70% 60% at 50% 40%,#1d3b31,#0a120e);display:grid;place-content:center;color:#d9bd86;font:300 italic 22px/1.3 "Cormorant Garamond",serif;padding:20px}
 
 /* тайминг */
-.plan{display:grid;gap:14px}
+.plan{display:grid;gap:14px;overflow-x:clip}
 .slot{background:var(--panel);padding:28px 20px;outline:1px solid var(--line);outline-offset:-7px}
 .slot time{display:block;font:400 30px/1 "Cormorant Garamond",serif;color:var(--gold);margin-bottom:12px}
 .slot h3{margin:0 0 8px;font:italic 500 26px/1.2 "Cormorant Garamond",serif;letter-spacing:.01em;color:var(--ink)}
@@ -149,6 +149,10 @@ background:linear-gradient(105deg,transparent calc(var(--fx) - 22%),rgba(255,251
 /* проявление из темноты */
 [data-r]{opacity:0;transform:translateY(22px);filter:blur(3px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1.1s ease;transition-delay:var(--d,0s)}
 [data-r].in{opacity:1;transform:none;filter:none}
+/* тайминг: карточки по очереди выезжают с разных сторон, как сдача карт */
+.slot[data-r]{transform:translateX(-70px) rotate(-4deg);transition-duration:.9s,.9s,.9s}
+.slot[data-r]:nth-child(even){transform:translateX(70px) rotate(4deg)}
+.slot[data-r].in{transform:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:380px){.picks{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){[data-r]{opacity:1;transform:none;filter:none;transition:none}.down,.chip,.name{animation:none}}
@@ -275,7 +279,7 @@ const CFG={
 };
 const $=id=>document.getElementById(id);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-$('plan').innerHTML=CFG.plan.map(([t,h,p],i)=>`<div class="slot" data-r style="--d:${(i*.08).toFixed(2)}s"><time>${t}</time><h3>${h}</h3><p>${p}</p></div>`).join('');
+$('plan').innerHTML=CFG.plan.map(([t,h,p],i)=>`<div class="slot" data-r><time>${t}</time><h3>${h}</h3><p>${p}</p></div>`).join('');
 $('map').href='https://yandex.ru/maps/?text='+encodeURIComponent(CFG.address);
 
 /* рулетка: колесо и шарик */
@@ -309,6 +313,9 @@ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(o
 /* проявление элементов */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('[data-r]').forEach(el=>io.observe(el));
+/* карточки тайминга раскрываются, когда доезжают почти до середины экрана */
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target)}}),{rootMargin:'0px 0px -28% 0px'});
+document.querySelectorAll('.slot').forEach(el=>{io.unobserve(el);io2.observe(el)});
 
 /* отсчёт на барабанах: в ленте 9,0..9, цифра d стоит на месте d+1 */
 const setReel=(el,str)=>{
