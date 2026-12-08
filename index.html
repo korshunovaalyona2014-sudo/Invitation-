@@ -138,7 +138,9 @@ background:radial-gradient(circle,#101512 0 54%,transparent 55%),repeating-conic
 .bye::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg),rgba(8,11,10,.35) 22%,rgba(8,11,10,.45) 70%,var(--bg)),radial-gradient(60% 40% at 50% 48%,rgba(5,8,7,.55),transparent 80%)}
 .bye .h{font-size:clamp(46px,13vw,76px);line-height:1}
 .note{font-size:13px;color:var(--soft);margin-top:34px}
-.sign{font:400 44px/1 "Great Vibes",cursive;color:#e6cf9c;margin:30px 0 0;word-spacing:.22em}
+.sign{font:400 44px/1 "Great Vibes",cursive;color:#e6cf9c;margin:30px auto 0;word-spacing:.22em;display:table;padding:.25em .35em;-webkit-mask:linear-gradient(90deg,#000 44%,transparent 56%) 100% 0/230% 100% no-repeat;mask:linear-gradient(90deg,#000 44%,transparent 56%) 100% 0/230% 100% no-repeat}
+.sign[data-r]{opacity:1;transform:none;filter:none}
+.sign.in{animation:write 2.8s cubic-bezier(.45,.05,.4,1) .9s both}
 
 
 /* золотая фольга с бегущим бликом (--fx двигается от наклона телефона или медленно сам) */
@@ -176,7 +178,7 @@ background:linear-gradient(105deg,transparent calc(var(--fx) - 22%),rgba(255,251
 .slot[data-r].in{transform:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:380px){.picks{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.script{-webkit-mask:none;mask:none}.title .name,.title .down{opacity:1}[data-r]{opacity:1;transform:none;filter:none;transition:none}.down,.chip,.name{animation:none}}
+@media(prefers-reduced-motion:reduce){.script,.sign{-webkit-mask:none;mask:none}.title .name,.title .down{opacity:1}[data-r]{opacity:1;transform:none;filter:none;transition:none}.down,.chip,.name{animation:none}}
 </style>
 </head>
 <body>
