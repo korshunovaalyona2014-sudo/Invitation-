@@ -44,6 +44,20 @@ background:radial-gradient(circle at 34% 30%,#fff 0,#fbf6ea 22%,#d9d0bd 62%,#8f8
 .hero .title{position:absolute;left:0;right:0;top:calc(var(--artH)*.83 + 40px);text-align:center;will-change:transform}
 .name{margin:0;font:300 clamp(60px,18vw,104px)/.9 "Cormorant Garamond",serif;letter-spacing:.04em;text-transform:uppercase}
 .script{font:400 clamp(38px,10vw,56px)/1 "Great Vibes",cursive;color:#e9d3a3;margin-top:-6px;transform:rotate(-3deg)}
+/* «casino night» выписывается слева направо, как от руки */
+.script{display:table;padding:.25em .35em;margin:-.31em auto -.25em;-webkit-mask:linear-gradient(90deg,#000 44%,transparent 56%) 100% 0/230% 100% no-repeat;mask:linear-gradient(90deg,#000 44%,transparent 56%) 100% 0/230% 100% no-repeat}
+.title.write .script{animation:write 2.6s cubic-bezier(.45,.05,.4,1) .9s both}
+@keyframes write{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+.title .name,.title .down{opacity:0;transition:opacity 1.4s ease .3s}.title.write .name{opacity:1}.title.write .down{opacity:1;transition-delay:3.2s}
+/* золотая пыль: закрывает приглашение, разлетается от касания */
+.dust{position:fixed;inset:0;z-index:60;display:grid;place-content:center;text-align:center;cursor:pointer;touch-action:none}
+.dust::before{content:"";position:absolute;inset:0;background:#020805 radial-gradient(90% 60% at 50% 45%,#3a2a0e,#120d04 60%,#020805);transition:opacity 1.7s ease .45s}
+.dust.blown::before{opacity:0}
+.dust canvas{position:absolute;inset:0;width:100%;height:100%}
+.dust div{position:relative;transition:opacity .5s;padding:70px 34px;background:radial-gradient(closest-side,rgba(4,6,4,.92),rgba(4,6,4,.75) 55%,transparent)}
+.dust small{display:block;font:400 12px Raleway,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#f3e6c6;text-shadow:0 1px 10px #000,0 0 22px #000}
+.dust b{display:block;font:400 clamp(46px,13vw,68px)/1.15 "Great Vibes",cursive;color:#fff3d2;text-shadow:0 2px 14px #000,0 0 30px #000,0 0 46px #000;margin:10px 0 12px}
+.dust.blown{pointer-events:none}.dust.blown div{opacity:0}
 .down{display:inline-block;margin-top:6px;color:#efe8da;text-decoration:none;font-size:22px;min-width:44px;min-height:44px;line-height:44px;animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
 /* блик по имени: стартует через 6 секунд, проходит слева направо и повторяется каждые 9 секунд */
@@ -162,10 +176,11 @@ background:linear-gradient(105deg,transparent calc(var(--fx) - 22%),rgba(255,251
 .slot[data-r].in{transform:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:380px){.picks{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){[data-r]{opacity:1;transform:none;filter:none;transition:none}.down,.chip,.name{animation:none}}
+@media(prefers-reduced-motion:reduce){.script{-webkit-mask:none;mask:none}.title .name,.title .down{opacity:1}[data-r]{opacity:1;transform:none;filter:none;transition:none}.down,.chip,.name{animation:none}}
 </style>
 </head>
 <body>
+<div class="dust" id="dust" role="button" tabindex="0" aria-label="Открыть приглашение"><canvas id="dustc"></canvas><div><small>Приглашение спрятано под золотом</small><b>Сдуйте золото</b><small>или просто коснитесь</small></div></div>
 <button class="music" id="music" type="button" aria-label="Музыка">♪</button>
 <header class="hero" id="hero">
   <div class="art" id="art" aria-hidden="true">
@@ -348,11 +363,36 @@ if(audio){audio.loop=true;audio.preload='none';audio.volume=.55;$('music').class
 const setMusic=on=>{if(!audio)return;if(on){audio.play().then(()=>$('music').textContent='❚❚').catch(()=>{})}else{audio.pause();$('music').textContent='♪'}};
 $('music').addEventListener('click',()=>setMusic(audio&&audio.paused));
 
+/* золотая пыль */
+{const D=$('dust'),C=$('dustc');
+ const open=()=>{window.dustGone=true;document.documentElement.style.overflow='';document.dispatchEvent(new Event('dust-gone'))};
+ if(still){D.remove();open()}else{
+  document.documentElement.style.overflow='hidden';scrollTo(0,0);
+  const x=C.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let w,h;
+  const size=()=>{w=innerWidth;h=innerHeight;C.width=w*dpr;C.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener('resize',size);
+  const cols=['#f7e3ae','#e2c078','#c79a4b','#fff6dc','#a97c33','#d9b56a','#8a6426'];
+  const N=Math.min(13000,Math.round(w*h/26));
+  const P=Array.from({length:N},()=>{const big=Math.random()<.07;return{x:Math.random()*w,y:Math.random()*h,s:big?2.6+Math.random()*2.6:.9+Math.random()*1.9,c:cols[Math.random()*cols.length|0],p:Math.random()*6.28,f:.6+Math.random()*2.4,vx:0,vy:0,d:0}});
+  let blow=0,raf;
+  const draw=now=>{const t=now/1000;x.clearRect(0,0,w,h);let alive=0;
+   for(const p of P){
+    if(blow){const k=t-blow-p.d;if(k>0){p.vx*=.988;p.vy=p.vy*.988-.035;p.x+=p.vx;p.y+=p.vy;p.a=Math.max(0,1-k/2.6)}if(p.a<=0)continue;if(p.x<-20||p.x>w+20||p.y<-20||p.y>h+20)continue}
+    alive++;const tw=.35+.65*Math.abs(Math.sin(t*p.f+p.p));x.globalAlpha=tw*(blow?p.a:1);x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s)}
+   x.globalAlpha=1;
+   if(blow&&(!alive||t-blow>5)){D.remove();removeEventListener('resize',size);return}
+   raf=requestAnimationFrame(draw)};
+  raf=requestAnimationFrame(draw);
+  const go=e=>{if(blow)return;const bx=e.clientX??w/2,by=e.clientY??h*.6,m=Math.hypot(w,h);blow=performance.now()/1000;
+   for(const p of P){const dx=p.x-bx,dy=p.y-by,d=Math.hypot(dx,dy)||1,sp=(2.2+Math.random()*5.5)*(1.15-d/m);p.vx=dx/d*sp+(Math.random()-.5)*3;p.vy=dy/d*sp-1-Math.random()*2.5;p.d=d/m*1.1;p.a=1}
+   D.classList.add('blown');setMusic(true);open()};
+  D.addEventListener('pointerdown',go);D.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});
+ }}
+
 /* разрешение на наклон для iPhone — по первому касанию */
 addEventListener('pointerdown',()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(e){}},{once:true});
 /* шапка появляется и шарик стартует только когда картинка загружена */
 {const img=$('heroImg');let done=false;
- const go=()=>{if(done)return;done=true;$('art').classList.add('ready');document.dispatchEvent(new Event('invite-open'))};
+ let loaded=false;const go=()=>{loaded=true;if(done||!window.dustGone)return;done=true;$('art').classList.add('ready');$('title').classList.add('write');document.dispatchEvent(new Event('invite-open'))};document.addEventListener('dust-gone',()=>{if(loaded)go()});
  const ready=()=>(img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(go);
  if(img.complete&&img.naturalWidth)ready();else{img.addEventListener('load',ready,{once:true});img.addEventListener('error',go,{once:true})}
  setTimeout(go,6000)}
