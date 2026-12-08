@@ -53,9 +53,9 @@ background:radial-gradient(circle at 34% 30%,#fff 0,#fbf6ea 22%,#d9d0bd 62%,#8f8
 .dust{position:fixed;inset:0;z-index:60;display:grid;place-content:center;text-align:center;cursor:pointer;touch-action:none}
 .dust::before{content:"";position:absolute;inset:0;background:#020805 radial-gradient(90% 60% at 50% 45%,#3a2a0e,#120d04 60%,#020805);transition:opacity 1.7s ease .45s}
 .dust.blown::before{opacity:0}
-.dust canvas{position:absolute;inset:0;width:100%;height:100%}
+.dust canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.6s ease 2.4s}.dust.blown canvas{opacity:0}
 .dust div{position:relative;transition:opacity .5s;padding:70px 34px;background:radial-gradient(closest-side,rgba(4,6,4,.92),rgba(4,6,4,.75) 55%,transparent)}
-.dust small{display:block;font:400 12px Raleway,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#f3e6c6;text-shadow:0 1px 10px #000,0 0 22px #000}
+.dust small{display:block;font:400 11px Raleway,sans-serif;letter-spacing:.16em;white-space:nowrap;text-transform:uppercase;color:#f3e6c6;text-shadow:0 1px 10px #000,0 0 22px #000}
 .dust b{display:block;font:400 clamp(46px,13vw,68px)/1.15 "Great Vibes",cursive;color:#fff3d2;text-shadow:0 2px 14px #000,0 0 30px #000,0 0 46px #000;margin:10px 0 12px}
 .dust.blown{pointer-events:none}.dust.blown div{opacity:0}
 .down{display:inline-block;margin-top:6px;color:#efe8da;text-decoration:none;font-size:22px;min-width:44px;min-height:44px;line-height:44px;animation:bob 2.4s ease-in-out infinite}
@@ -371,19 +371,21 @@ $('music').addEventListener('click',()=>setMusic(audio&&audio.paused));
   const x=C.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let w,h;
   const size=()=>{w=innerWidth;h=innerHeight;C.width=w*dpr;C.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener('resize',size);
   const cols=['#f7e3ae','#e2c078','#c79a4b','#fff6dc','#a97c33','#d9b56a','#8a6426'];
-  const N=Math.min(13000,Math.round(w*h/26));
-  const P=Array.from({length:N},()=>{const big=Math.random()<.07;return{x:Math.random()*w,y:Math.random()*h,s:big?2.6+Math.random()*2.6:.9+Math.random()*1.9,c:cols[Math.random()*cols.length|0],p:Math.random()*6.28,f:.6+Math.random()*2.4,vx:0,vy:0,d:0}});
-  let blow=0,raf;
-  const draw=now=>{const t=now/1000;x.clearRect(0,0,w,h);let alive=0;
-   for(const p of P){
-    if(blow){const k=t-blow-p.d;if(k>0){p.vx*=.988;p.vy=p.vy*.988-.035;p.x+=p.vx;p.y+=p.vy;p.a=Math.max(0,1-k/2.6)}if(p.a<=0)continue;if(p.x<-20||p.x>w+20||p.y<-20||p.y>h+20)continue}
-    alive++;const tw=.35+.65*Math.abs(Math.sin(t*p.f+p.p));x.globalAlpha=tw*(blow?p.a:1);x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s)}
-   x.globalAlpha=1;
-   if(blow&&(!alive||t-blow>5)){D.remove();removeEventListener('resize',size);return}
-   raf=requestAnimationFrame(draw)};
-  raf=requestAnimationFrame(draw);
+  const N=Math.min(22000,Math.round(w*h/15)),G=4;
+  /* пылинки разложены по корзинам «цвет × фаза мерцания»: каждая корзина рисуется одним контуром, поэтому тысячи кружков не тормозят */
+  const B=Array.from({length:cols.length*G},(_,i)=>({c:cols[i/G|0],p:Math.random()*6.28,f:.7+Math.random()*2.2,l:[]}));
+  for(let i=0;i<N;i++){const big=Math.random()<.05;B[Math.random()*B.length|0].l.push({x:Math.random()*w,y:Math.random()*h,r:big?1+Math.random()*.9:.3+Math.random()*.6,vx:0,vy:0,d:0})}
+  let blow=0;
+  const draw=now=>{const t=now/1000,k0=blow?t-blow:0;x.clearRect(0,0,w,h);
+   for(const b of B){x.globalAlpha=.35+.65*Math.abs(Math.sin(t*b.f+b.p));x.fillStyle=b.c;x.beginPath();
+    for(const p of b.l){if(blow&&k0>p.d){p.vx*=.988;p.vy=p.vy*.988-.035;p.x+=p.vx;p.y+=p.vy;if(p.x<-9||p.x>w+9||p.y<-9||p.y>h+9)continue}
+     x.moveTo(p.x+p.r,p.y);x.arc(p.x,p.y,p.r,0,6.3)}
+    x.fill()}
+   if(blow&&k0>4.2){D.remove();removeEventListener('resize',size);return}
+   requestAnimationFrame(draw)};
+  requestAnimationFrame(draw);
   const go=e=>{if(blow)return;const bx=e.clientX??w/2,by=e.clientY??h*.6,m=Math.hypot(w,h);blow=performance.now()/1000;
-   for(const p of P){const dx=p.x-bx,dy=p.y-by,d=Math.hypot(dx,dy)||1,sp=(2.2+Math.random()*5.5)*(1.15-d/m);p.vx=dx/d*sp+(Math.random()-.5)*3;p.vy=dy/d*sp-1-Math.random()*2.5;p.d=d/m*1.1;p.a=1}
+   for(const b of B)for(const p of b.l){const dx=p.x-bx,dy=p.y-by,d=Math.hypot(dx,dy)||1,sp=(2.6+Math.random()*6)*(1.15-d/m);p.vx=dx/d*sp+(Math.random()-.5)*3;p.vy=dy/d*sp-1-Math.random()*2.5;p.d=d/m*1.1}
    D.classList.add('blown');setMusic(true);open()};
   D.addEventListener('pointerdown',go);D.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});
  }}
